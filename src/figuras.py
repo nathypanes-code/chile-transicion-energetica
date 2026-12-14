@@ -13,6 +13,7 @@ matplotlib.use("Agg")
 AZUL = "#0072B2"
 GRIS = "#8C969E"
 NARANJA = "#D55E00"
+VERDE = "#009E73"
 FUENTE = "Fuente: Banco Mundial, WDI (Tracking SDG 7). Elaboración Grupo 4."
 
 
@@ -117,13 +118,25 @@ def generar_figuras(panel, corte, cambios, anios, r, salida):
     fig.write_html(salida / "03_posicion.html", include_plotlyjs=True, full_html=True)
     # Versión estática del último año para lectura y accesibilidad.
     fig2, ax = plt.subplots(figsize=(10, 6))
-    for _, fila in corte.iterrows():
+    # Cuadrante objetivo: más renovables y menor intensidad que Chile.
+    ax.fill_between([0, r["intensidad"]], r["renovables"], 100, color=VERDE, alpha=0.07, zorder=0)
+    ax.text(0.1, 96, "Más renovables y menor intensidad que Chile", color=VERDE,
+            fontsize=9, va="top")
+    etiquetados = []
+    for _, fila in corte.sort_values("intensidad").iterrows():
         es_chile = fila["codigo"] == "CHL"
-        ax.scatter(fila["intensidad"], fila["renovables"], c=AZUL if es_chile else GRIS,
-                   marker="D" if es_chile else "o", s=90 if es_chile else 40)
-        if es_chile:
-            ax.annotate("Chile", (fila["intensidad"], fila["renovables"]), xytext=(6, 7),
-                        textcoords="offset points", color=AZUL, fontweight="bold")
+        es_ref = fila["pais"] in r["referencias"]
+        color = AZUL if es_chile else VERDE if es_ref else GRIS
+        ax.scatter(fila["intensidad"], fila["renovables"], c=color,
+                   marker="D" if es_chile else "o", s=90 if es_chile else 55 if es_ref else 40)
+        if es_chile or es_ref:
+            x, y = fila["intensidad"], fila["renovables"]
+            # Si hay otro país etiquetado muy cerca, la etiqueta va bajo el punto.
+            cerca = any(abs(x - x0) < 0.2 and abs(y - y0) < 5 for x0, y0 in etiquetados)
+            etiquetados.append((x, y))
+            ax.annotate(fila["pais"], (x, y), xytext=(6, -13 if cerca else 5),
+                        textcoords="offset points", color=color, fontsize=9,
+                        fontweight="bold" if es_chile else "normal")
     ax.axvline(r["intensidad"], linestyle=":", color=NARANJA)
     ax.axhline(r["renovables"], linestyle=":", color=NARANJA)
     ax.set(xlabel=ETIQUETAS["intensidad"], ylabel=ETIQUETAS["renovables"],
@@ -132,7 +145,8 @@ def generar_figuras(panel, corte, cambios, anios, r, salida):
     figuras.append({
         "titulo": titulo, "png": "03_posicion.png", "html": "03_posicion.html",
         "alt": f"Dispersión de renovables frente a intensidad energética. Chile es un rombo azul; "
-               f"{len(r['referencias'])} países tienen estrictamente más renovables y menor intensidad.",
+               f"{len(r['referencias'])} países, en verde, tienen estrictamente más renovables y "
+               f"menor intensidad: {', '.join(r['referencias']) or 'ninguno'}.",
     })
 
     # 4. Cambios acumulados: diferencia en pp y cambio relativo (%).
