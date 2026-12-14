@@ -139,13 +139,19 @@ def generar_figuras(panel, corte, cambios, anios, r, salida):
     mejoras = cambios[(cambios["renovables_pp"] > 0) & (cambios["intensidad_pct"] < 0)]
     titulo = f"{len(mejoras)} de {r['n']} países aumentan renovables y reducen intensidad ({r['inicio']}–{r['fin']})"
     fig, ax = plt.subplots(figsize=(10.5, 6.6))
+    verde = "#009E73"  # países que mejoran ambas métricas
     for _, fila in cambios.iterrows():
         chil = fila["codigo"] == "CHL"
-        ax.scatter(fila["intensidad_pct"], fila["renovables_pp"], c=AZUL if chil else GRIS,
-                   marker="D" if chil else "o", s=95 if chil else 42)
-        if chil:
-            ax.annotate("Chile", (fila["intensidad_pct"], fila["renovables_pp"]), xytext=(6, 7),
-                        textcoords="offset points", color=AZUL, fontweight="bold")
+        mejora = fila["codigo"] in set(mejoras["codigo"])
+        color = AZUL if chil else verde if mejora else GRIS
+        ax.scatter(fila["intensidad_pct"], fila["renovables_pp"], c=color,
+                   marker="D" if chil else "o", s=95 if chil else 60 if mejora else 42)
+        if chil or mejora:
+            ax.annotate(fila["pais"], (fila["intensidad_pct"], fila["renovables_pp"]),
+                        xytext=(6, 6), textcoords="offset points", color=color, fontsize=9,
+                        fontweight="bold" if chil else "normal")
+    ax.text(0.02, 0.97, "Más renovables y menor intensidad", transform=ax.transAxes,
+            color=verde, fontsize=9, va="top")
     ax.axhline(0, color="#65727A", linestyle="--")
     ax.axvline(0, color="#65727A", linestyle="--")
     ax.set(xlabel="Variación de intensidad energética (%)",
@@ -162,7 +168,8 @@ def generar_figuras(panel, corte, cambios, anios, r, salida):
     guardar(fig, salida / "04_cambios.png", titulo)
     figuras.append({
         "titulo": titulo, "png": "04_cambios.png",
-        "alt": f"Cuadrantes de cambios acumulados: {len(mejoras)} países mejoraron ambas métricas. "
+        "alt": f"Cuadrantes de cambios acumulados: {len(mejoras)} países mejoraron ambas métricas"
+               f" ({', '.join(mejoras['pais']) or 'ninguno'}), en verde. "
                f"Chile: {numero(r['cambio_int'], signo=True)} % de intensidad y "
                f"{numero(r['cambio_ren'], signo=True)} pp de renovables.",
     })
