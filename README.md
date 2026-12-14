@@ -134,7 +134,7 @@ Grupo 4, Universidad de Las Américas, Diplomado en Ingeniería de Datos con Pyt
 | Integrante | Rol propuesto (confirmar) | PR principales reales |
 |---|---|---|
 | Christian Alt Trunce | Extracción, caché y calidad | Completar con enlaces reales |
-| María José Nuñez Collao | Visualizaciones y comunicación | Completar con enlaces reales |
+| María José Núñez Collao | Visualizaciones y comunicación | [#4](https://github.com/nathypanes-code/chile-transicion-energetica/pull/4) figura 3 con referencias; [#6](https://github.com/nathypanes-code/chile-transicion-energetica/pull/6) figura 4 con países que mejoran. Revisión de [#2](https://github.com/nathypanes-code/chile-transicion-energetica/pull/2) |
 | Mónica Panes Martínez | Transformación, pruebas y pipeline | Completar con enlaces reales |
 
 Cada integrante debe tener 6 commits propios Conventional Commits, 2 PR propios integrados vinculados a issues asignados y 2 revisiones de PR ajenos con aprobación y comentario sustantivo, desde 01-12-2026. No se certifican contribuciones hasta revisar el historial real. Todos los cambios deben entrar por PR con una aprobación en main protegida.
