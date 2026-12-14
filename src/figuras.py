@@ -86,28 +86,38 @@ def generar_figuras(panel, corte, cambios, anios, r, salida):
     # 3. Interactividad: comparar posición conjunta en cada año completo.
     titulo = f"{len(r['referencias'])} países superan a Chile en ambos indicadores en {r['fin']}"
     fig = go.Figure()
+    # Tres trazas por año: otros países, referencias del año y Chile.
+    estilos = [
+        ("Otros países", GRIS, "circle", 9, "markers"),
+        ("Más renovables y menor intensidad que Chile", VERDE, "circle", 11, "markers"),
+        ("Chile", AZUL, "diamond", 13, "markers+text"),
+    ]
     for i, anio in enumerate(anios):
         d = muestra[muestra["anio"].eq(anio)]
-        for es_chile in (False, True):
-            grupo = d[d["codigo"].eq("CHL").eq(es_chile)]
+        chile = d[d["codigo"].eq("CHL")]
+        otros = d[d["codigo"].ne("CHL")]
+        es_ref = (otros["renovables"].gt(chile["renovables"].iloc[0])
+                  & otros["intensidad"].lt(chile["intensidad"].iloc[0]))
+        for grupo, (nombre, color, simbolo, tam, modo) in zip(
+                (otros[~es_ref], otros[es_ref], chile), estilos):
             fig.add_trace(go.Scatter(
                 x=grupo["intensidad"], y=grupo["renovables"], text=grupo["pais"],
-                mode="markers+text" if es_chile else "markers",
-                textposition="top center", name="Chile" if es_chile else "Otros países",
-                marker={"size": 13 if es_chile else 9, "color": AZUL if es_chile else GRIS,
-                        "symbol": "diamond" if es_chile else "circle"},
+                mode=modo, textposition="top center", name=nombre,
+                marker={"size": tam, "color": color, "symbol": simbolo},
+                textfont={"color": color},
                 hovertemplate="%{text}<br>Intensidad: %{x:.2f}<br>Renovables: %{y:.1f}%<extra></extra>",
                 visible=i == len(anios) - 1,
             ))
     max_int = float(muestra["intensidad"].max()) * 1.12
     pasos = [
         {"label": str(anio), "method": "update", "args": [
-            {"visible": [j // 2 == i for j in range(2 * len(anios))]},
+            {"visible": [j // 3 == i for j in range(3 * len(anios))]},
             {"title": f"Posición conjunta en {anio}: más renovables y menor intensidad"},
         ]} for i, anio in enumerate(anios)
     ]
     fig.update_layout(
         title=f"Posición conjunta en {anios[-1]}", template="plotly_white", height=520,
+        legend={"orientation": "h", "y": 1.02, "yanchor": "bottom", "x": 0},
         xaxis={"title": ETIQUETAS["intensidad"], "range": [0, max_int]},
         yaxis={"title": ETIQUETAS["renovables"], "range": [0, 100]},
         sliders=[{"active": len(anios) - 1, "steps": pasos, "currentvalue": {"prefix": "Año: "}}],
