@@ -1,6 +1,6 @@
 # Chile y la transición energética en América Latina
 
-**Big Idea tentativa.** Monitorear conjuntamente la participación renovable y la intensidad energética permite al Gobierno Regional Metropolitano identificar referencias nacionales comparables para sus estudios de transición energética. La Big Idea definitiva y los hallazgos se calculan al regenerar la página con datos WDI.
+**Big Idea.** En 2021, Chile presenta una participación de energía renovable del 24,2 %, inferior en 6,4 puntos porcentuales a la mediana de los otros 15 países seleccionados, y una intensidad energética de 3,46 MJ/USD PPA, superior en 0,20 unidades a dicha mediana. El monitoreo conjunto de ambos indicadores permite identificar referencias internacionales y orientar estudios sobre la transición energética.
 
 **Página publicada:** https://nathypanes-code.github.io/chile-transicion-energetica/
 
