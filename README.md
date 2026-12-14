@@ -2,12 +2,12 @@
 
 **Big Idea tentativa.** Monitorear conjuntamente la participación renovable y la intensidad energética permite al Gobierno Regional Metropolitano identificar referencias nacionales comparables para sus estudios de transición energética. La Big Idea definitiva y los hallazgos se calculan al regenerar la página con datos WDI.
 
-**Página publicada:** https://USUARIO.github.io/REPOSITORIO/  
-Antes de entregar, reemplazar USUARIO y REPOSITORIO en este documento y verificar el enlace.
+**Página publicada:** https://nathypanes-code.github.io/chile-transicion-energetica/
+
 
 ## 2. Estado
 
-[![pipeline](https://github.com/USUARIO/REPOSITORIO/actions/workflows/pipeline.yml/badge.svg)](https://github.com/USUARIO/REPOSITORIO/actions/workflows/pipeline.yml)
+[![pipeline](https://github.com/nathypanes-code/chile-transicion-energetica/actions/workflows/pipeline.yml/badge.svg)](https://github.com/nathypanes-code/chile-transicion-energetica/actions/workflows/pipeline.yml)
 
 ## 3. Audiencia y decisión
 
@@ -21,7 +21,11 @@ Se conserva la fuente, los 16 países, la lógica de caché, el panel y la compa
 
 ## 4. Cómo reproducir
 
-**En Codespaces**: en el repositorio pulsar Code → Codespaces → Create codespace on main. Se utiliza Python 3.12 con el devcontainer incluido; esperar a que se instalen las dependencias. En la terminal, ejecutar:
+### Ejecución en GitHub Codespaces
+
+En el repositorio, seleccionar Code → Codespaces → Create codespace on main.
+
+El entorno utiliza Python 3.12. Abrir la terminal y ejecutar:
 
 ```bash
 python --version
@@ -32,29 +36,59 @@ python src/pipeline.py --salida site
 python -m http.server 8000 --directory site
 ```
 
-En Ports, abrir el puerto 8000. En local, abrir http://localhost:8000. Detener con Ctrl+C.
+En la pestaña Ports, abrir el puerto 8000 para visualizar la página generada.
 
-**En local**: clonar, entrar a la carpeta y crear un entorno Python 3.12.
+### Ejecución en un computador local
+
+Clonar el repositorio y crear un entorno virtual:
 
 ```bash
-git clone https://github.com/USUARIO/REPOSITORIO.git
-cd REPOSITORIO
+git clone https://github.com/nathypanes-code/chile-transicion-energetica.git
+cd chile-transicion-energetica
 python -m venv .venv
 ```
 
-Activar con `source .venv/bin/activate` en Bash/macOS/Linux o `.venv\Scripts\Activate.ps1` en PowerShell. Luego ejecutar los mismos comandos anteriores. Si se usa otro intérprete, asegurarse de que `python` y `pip` pertenezcan al entorno.
+Activar el entorno virtual en Windows PowerShell:
 
-**Parámetros:** `python src/pipeline.py --help`. Para forzar una consulta:
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+En Linux o macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Posteriormente, ejecutar:
+
+```bash
+pip install -r requirements.txt
+ruff check .
+pytest
+python src/pipeline.py --salida site
+python -m http.server 8000 --directory site
+```
+
+Abrir http://localhost:8000 en el navegador.
+
+### Parámetros del pipeline
+
+```bash
+python src/pipeline.py --help
+```
+
+Para forzar una actualización de los datos:
 
 ```bash
 python src/pipeline.py --salida site --ttl 0
 ```
 
-La fecha final predeterminada es el año actual; se eligen automáticamente los años con ambos indicadores completos para los 16 países. Se requiere al menos dos años completos. Ejemplo de consulta acotada: `python src/pipeline.py --inicio 2005 --fin 2024 --salida site`.
+### Automatización
 
-**Salidas:** index.html, cuatro PNG, un HTML Plotly autónomo, panel.csv y calidad.csv. Las figuras, hallazgos, Big Idea y fechas se generan desde los datos reales. La carpeta site/ y la caché no se versionan. Las pruebas contienen exclusivamente datos sintéticos para verificar transformaciones; no son información del Banco Mundial.
+GitHub Actions ejecuta las pruebas en cada pull request y actualiza la página web al integrar cambios en main y semanalmente.
 
-**Automatización:** activar Settings → Pages → Source: GitHub Actions. El workflow comprueba Ruff y pytest en cada PR; en main, ejecuciones manuales y lunes 12:00 UTC, descarga datos, genera el sitio y lo publica. Si la API falla y existe una caché válida, la página señala su procedencia y fecha; si no existen datos suficientes, el workflow falla, no inventa resultados y no reemplaza la página desplegada.
+Las salidas incluyen la página HTML, cuatro figuras PNG, un gráfico interactivo Plotly y los archivos CSV del panel y del perfil de calidad.
 
 ## 5. Estructura
 
